@@ -1,0 +1,122 @@
+{
+  "workspace_name": "A-Share AI Invest Workspace (Demo)",
+  "currency": "CNY",
+  "data_mode": "excel",
+  "excel_holdings_path": "汇总持仓.xlsx",
+  "accounts": [
+    {
+      "code": "ACC1",
+      "name": "主券商账户",
+      "id_type": "manualId",
+      "account_id": "0000001",
+      "auto_conditional_order": true,
+      "has_day_profit_api": false,
+      "reverse_repo_habit": false,
+      "notes": "支持自动条件单"
+    },
+    {
+      "code": "ACC2",
+      "name": "收息账户",
+      "id_type": "fundKey",
+      "account_id": "0000002",
+      "auto_conditional_order": false,
+      "has_day_profit_api": false,
+      "reverse_repo_habit": false,
+      "notes": "仅提醒+手动下单"
+    }
+  ],
+  "risk_controls": {
+    "cash_floor_wan": 3.0,
+    "single_position_warn_wan": 12.0,
+    "max_buy_legs": 4,
+    "closed_positions": {
+      "000001": "示例已清仓标的"
+    }
+  },
+  "exposure_groups": [
+    {
+      "name": "宽基核心",
+      "ids": ["HS"],
+      "max_weight_pct": 50.0
+    },
+    {
+      "name": "高股息/周期",
+      "ids": ["HL", "SH"],
+      "max_weight_pct": 60.0
+    }
+  ],
+  "trailing_stops": [],
+  "time_exits": [
+    {
+      "key": "HS_TM1",
+      "sid": "HS",
+      "name": "沪深300ETF",
+      "code": "510300",
+      "target_date": "2027-12-31",
+      "review_price": 3.40,
+      "target_price": 4.60,
+      "note": "核心宽基长期考核时间出口"
+    }
+  ],
+  "hf_monitor": {
+    "l3_alerts": [],
+    "groups": [
+      {
+        "no": "①",
+        "name": "布伦特原油",
+        "source": "sina_futures",
+        "symbol": "hf_OIL",
+        "target": "宏观通胀与能源成本参照",
+        "status_default": "观察"
+      },
+      {
+        "no": "②",
+        "name": "沪金连续",
+        "source": "sina_futures",
+        "symbol": "nf_AU0",
+        "target": "避险情绪与美元流动性参照",
+        "status_default": "观察"
+      },
+      {
+        "no": "③",
+        "name": "沪铜连续",
+        "source": "sina_futures",
+        "symbol": "nf_CU0",
+        "target": "工业景气度宏观风向标",
+        "status_default": "观察"
+      },
+      {
+        "no": "④",
+        "name": "沪铝连续",
+        "source": "sina_futures",
+        "symbol": "nf_AL0",
+        "target": "有色周期景气度参照",
+        "status_default": "观察"
+      }
+    ]
+  },
+  "lint_thresholds": {
+    "min_candidate_rows": 4,
+    "expected_hf_groups": 4,
+    "min_pool_quote_count": 3,
+    "max_open_lines": 60,
+    "final_char_floor": 3500,
+    "chapter_density": {
+      "数据确认": 200,
+      "移动止盈": 100,
+      "退出标准": 250,
+      "执行评分": 200,
+      "八维": 350,
+      "候选池": 250,
+      "高频": 150,
+      "待裁决": 150,
+      "累计": 120,
+      "待办": 120
+    }
+  },
+  "integrations": {
+    "tzzb_mcp_enabled": false,
+    "ifind_enabled": false,
+    "fuyao_enabled": false
+  }
+}

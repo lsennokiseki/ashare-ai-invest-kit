@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>长江电力（600900.SH）深度研究报告（公开数据演示版）</title>
+<style>
+:root{
+  color-scheme:light;
+  --page:#f5f5f2;--surface:#ffffff;--surface2:#f0efea;--ink:#151513;--ink2:#3e3d39;--muted:#7b7973;--faint:#a3a19a;
+  --grid:#e5e4de;--border:rgba(20,20,19,.10);
+  --acc:#1f4fd1;--acc-bg:rgba(31,79,209,.06);--acc-bd:rgba(31,79,209,.22);--acc-soft:rgba(31,79,209,.18);--acc-mid:rgba(31,79,209,.55);
+  --warn:#a75a0b;--warn-bg:rgba(217,119,6,.08);--warn-bd:rgba(217,119,6,.32);
+  --crit:#b42318;--crit-bg:rgba(180,35,24,.06);--crit-bd:rgba(180,35,24,.26);
+  --code-bg:#f1f0eb;--shadow:0 1px 2px rgba(15,15,14,.04),0 6px 20px rgba(15,15,14,.04);
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    color-scheme:dark;
+    --page:#0f0f0e;--surface:#191917;--surface2:#22221f;--ink:#f3f2ee;--ink2:#c9c8c0;--muted:#8f8d85;--faint:#6b6963;
+    --grid:#2e2e2a;--border:rgba(255,255,255,.10);
+    --acc:#7ea5ff;--acc-bg:rgba(126,165,255,.10);--acc-bd:rgba(126,165,255,.30);--acc-soft:rgba(126,165,255,.22);--acc-mid:rgba(126,165,255,.6);
+    --warn:#f5b54a;--warn-bg:rgba(245,181,74,.10);--warn-bd:rgba(245,181,74,.32);
+    --crit:#f2867c;--crit-bg:rgba(242,134,124,.09);--crit-bd:rgba(242,134,124,.30);
+    --code-bg:#252522;--shadow:none;
+  }
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--page);color:var(--ink);
+  font-family:-apple-system,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei UI","Microsoft YaHei",sans-serif;
+  font-size:15px;line-height:1.75;-webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1040px;margin:0 auto;padding:32px 22px 64px}
+.n,.num,td,.kpi-v,.px-v{font-variant-numeric:tabular-nums}
+
+/* ── 抬头 ── */
+.hero{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;
+  padding:6px 2px 22px;margin-bottom:22px;border-bottom:1px solid var(--grid)}
+.kicker{font-size:12.5px;color:var(--muted);letter-spacing:.12em;font-weight:600}
+.hero h1{font-size:34px;line-height:1.2;margin:8px 0 6px;letter-spacing:.02em;font-weight:750}
+.code{font-size:14px;font-weight:600;color:var(--muted);border:1px solid var(--border);border-radius:6px;
+  padding:2px 8px;vertical-align:middle;margin-left:8px;letter-spacing:.03em;background:var(--surface)}
+.tagline{margin:0;color:var(--ink2);font-size:15px}
+.hero .meta{margin-top:10px;font-size:12.5px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 14px}
+.hero .meta strong,.hero .meta b{color:var(--ink);font-weight:600}
+.hero-side{text-align:right;flex:none}
+.px{display:flex;align-items:baseline;justify-content:flex-end;gap:4px}
+.px-v{font-size:40px;font-weight:700;line-height:1;letter-spacing:-.01em}
+.px-u{font-size:15px;color:var(--muted)}
+.px-sub{font-size:12.5px;color:var(--muted);margin:6px 0 10px}
+.stamp{display:inline-block;font-size:13px;font-weight:700;border:1.5px solid;
+  border-radius:6px;padding:3px 12px;letter-spacing:.06em}
+.stamp.good{color:var(--acc);border-color:var(--acc);background:var(--acc-bg)}
+.stamp.warn{color:var(--warn);border-color:var(--warn);background:var(--warn-bg)}
+.stamp.crit{color:var(--crit);border-color:var(--crit);background:var(--crit-bg)}
+
+/* ── 一分钟结论 ── */
+.summary-sec{background:var(--surface);border:1px solid var(--border);border-radius:16px;
+  padding:24px 26px 26px;box-shadow:var(--shadow)}
+.sec-head{display:flex;align-items:center;gap:10px;margin:0 0 18px}
+.sec-no{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:7px;font-size:13px;font-weight:700;
+  color:#fff;background:var(--acc);flex:none}
+.sec-head h2{margin:0;font-size:20px;line-height:1.3}
+.sec-head .hint{margin-left:auto;font-size:12.5px;color:var(--muted)}
+
+.verdict{border-left:4px solid var(--acc);background:var(--acc-bg);border-radius:0 12px 12px 0;padding:14px 18px;margin-bottom:22px}
+.verdict.warn{border-left-color:var(--warn);background:var(--warn-bg)}
+.verdict.crit{border-left-color:var(--crit);background:var(--crit-bg)}
+.verdict-top{display:flex;align-items:center;gap:10px;margin-bottom:6px;flex-wrap:wrap}
+.verdict-label{font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.08em}
+.verdict-pill{font-size:15px;font-weight:700;color:var(--acc)}
+.verdict.warn .verdict-pill{color:var(--warn)}
+.verdict.crit .verdict-pill{color:var(--crit)}
+.verdict p{margin:0;font-size:15px;line-height:1.75;color:var(--ink)}
+.verdict b,.verdict strong{color:var(--ink)}
+
+.block{margin:0 0 22px}
+.block-title{font-size:13px;font-weight:700;color:var(--muted);letter-spacing:.06em;margin:0 0 10px;
+  display:flex;align-items:center;gap:8px}
+.block-title::after{content:"";flex:1;height:1px;background:var(--grid)}
+
+/* 价格尺 */
+.ruler-box{background:var(--surface2);border:1px solid var(--grid);border-radius:12px;padding:14px 18px 10px}
+.ruler{position:relative;height:138px;margin:0 4px}
+.track{position:absolute;left:0;right:0;top:60px;height:12px;border-radius:6px;background:var(--surface);border:1px solid var(--grid)}
+.zone{position:absolute;top:60px;height:12px}
+.z-cheap{background:var(--acc);border-radius:3px}
+.z-watch{background:repeating-linear-gradient(90deg,var(--grid) 0 2px,transparent 2px 6px)}
+.z-fair{background:var(--acc-soft);border:1px solid var(--acc-bd);border-radius:3px}
+.z-bull{background:repeating-linear-gradient(135deg,var(--acc-soft) 0 4px,transparent 4px 8px);border:1px dashed var(--acc-bd);border-radius:3px}
+.mk{position:absolute;top:0;transform:translateX(-50%);text-align:center;white-space:nowrap;font-size:12px;color:var(--muted);line-height:1.35}
+.mk b{display:block;font-size:14px;color:var(--ink);font-variant-numeric:tabular-nums}
+.mk::after{content:"";position:absolute;left:50%;top:40px;width:2px;height:38px;background:var(--faint);transform:translateX(-50%)}
+.mk.left{transform:translateX(-18%)} .mk.left::after{left:18%}
+.mk.right{transform:translateX(-82%)} .mk.right::after{left:82%}
+.mk.now{color:var(--warn)} .mk.now b{color:#fff;background:var(--warn);border-radius:5px;padding:0 7px}
+.mk.now::after{background:var(--warn);width:3px}
+.mk.mid b{color:var(--acc)} .mk.mid::after{background:var(--acc-mid)}
+.zl{position:absolute;top:82px;transform:translateX(-50%);text-align:center;font-size:12px;line-height:1.35;color:var(--muted);white-space:nowrap}
+.zl b{display:block;color:var(--ink2);font-size:12.5px}
+.zl.cheap b{color:var(--acc)}
+.tick{position:absolute;top:120px;transform:translateX(-50%);font-size:10.5px;color:var(--faint)}
+.odds{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
+.odd{background:var(--surface);border:1px solid var(--grid);border-radius:10px;padding:9px 12px}
+.odd .k{display:block;font-size:12px;color:var(--muted)}
+.odd .v{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink)}
+.odd .v.warn{color:var(--warn)}
+.odd .v.acc{color:var(--acc)}
+.odd .s{font-size:11.5px;color:var(--muted);margin-left:4px}
+.statline{display:flex;flex-wrap:wrap;gap:4px 22px;margin-top:12px;font-size:13px;color:var(--muted)}
+.statline b{color:var(--ink);font-weight:650;font-variant-numeric:tabular-nums}
+
+/* 降级 KPI 卡（无足够价位画价格尺时启用） */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.kpi-card{background:var(--surface2);border:1px solid var(--grid);border-radius:11px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.kpi-card.acc{border-top:3px solid var(--acc)}
+.kpi-card.warn{border-top:3px solid var(--warn)}
+.kpi-k{font-size:12px;font-weight:600;color:var(--muted)}
+.kpi-v{font-size:24px;font-weight:700;line-height:1.25;color:var(--ink);margin:2px 0}
+.kpi-card.acc .kpi-v{color:var(--acc)}
+.kpi-card.warn .kpi-v{color:var(--warn)}
+.kpi-d{font-size:12.5px;line-height:1.55;color:var(--ink2)}
+
+.intro{font-size:14.8px;line-height:1.8;color:var(--ink2);margin:0}
+.intro p{margin:0}
+.intro b,.intro strong{color:var(--ink)}
+
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.card{border:1px solid var(--grid);border-radius:12px;padding:14px 16px 12px;background:var(--surface)}
+.card-hd{font-size:14.5px;font-weight:700;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.card-hd .ic{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;font-size:12px;color:#fff;flex:none}
+.card.pro .card-hd{color:var(--acc)} .card.pro .ic{background:var(--acc)}
+.card.con .card-hd{color:var(--warn)} .card.con .ic{background:var(--warn)}
+.pts{list-style:none;margin:0;padding:0}
+.pts li{display:grid;grid-template-columns:22px 1fr;gap:6px;margin:0;padding:9px 0;border-top:1px solid var(--grid);font-size:13.8px;line-height:1.7;color:var(--ink2)}
+.pts li:first-child{border-top:none;padding-top:2px}
+.pts .no{font-size:12px;font-weight:700;color:var(--muted);padding-top:2px}
+.pts .pt-hd{color:var(--ink);display:block;font-size:14.2px;font-weight:650}
+.card.action{border-top:3px solid var(--acc)}
+.card.action .card-hd{color:var(--acc)}
+.card.redline{border-top:3px solid var(--crit);background:var(--crit-bg);border-color:var(--crit-bd)}
+.card.redline .card-hd{color:var(--crit)}
+.card ul,.card ol{margin:2px 0 0;padding-left:20px;font-size:13.8px;line-height:1.72;color:var(--ink2)}
+.card li{margin:6px 0}
+.card li b,.card li strong{color:var(--ink)}
+.card p{margin:4px 0;font-size:13.8px;color:var(--ink2)}
+.gate{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;margin:8px 0 2px;padding:10px 12px;background:var(--acc-bg);border-radius:8px;font-size:13.5px}
+.gate .g{font-weight:700;color:var(--acc);white-space:nowrap}
+.extra-block{margin-top:16px;padding-top:14px;border-top:1px dashed var(--grid)}
+.extra-block h3{margin-top:0}
+
+/* ── 分隔带与折叠 ── */
+.divider-bar{display:flex;align-items:center;gap:12px;margin:34px 0 14px;color:var(--muted);font-size:13px;flex-wrap:wrap}
+.divider-bar .t{font-weight:600;color:var(--ink2)}
+.divider-bar .line{flex:1;height:1px;background:var(--grid);min-width:40px}
+.btn{appearance:none;border:1px solid var(--border);background:var(--surface);color:var(--ink2);
+  font-size:12.5px;padding:5px 12px;border-radius:8px;cursor:pointer;font-weight:500;font-family:inherit}
+.btn:hover{background:var(--surface2);color:var(--ink)}
+details.fold{background:var(--surface);border:1px solid var(--border);border-radius:12px;margin:10px 0;box-shadow:var(--shadow)}
+details.fold>summary{cursor:pointer;padding:14px 18px;display:grid;grid-template-columns:30px 1fr 16px;column-gap:10px;row-gap:2px;
+  align-items:center;list-style:none;outline:none;border-radius:12px}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary::after{content:"";width:8px;height:8px;border-right:2px solid var(--faint);border-bottom:2px solid var(--faint);
+  transform:rotate(-45deg);grid-column:3;grid-row:1;justify-self:center;transition:transform .15s}
+details.fold[open]>summary::after{transform:rotate(45deg)}
+details.fold>summary:hover{background:var(--surface2)}
+details.fold[open]>summary{border-bottom:1px solid var(--grid);border-radius:12px 12px 0 0}
+details.fold>summary .no{grid-column:1;grid-row:1/3;align-self:start;margin-top:1px;display:inline-grid;place-items:center;
+  min-width:28px;height:28px;padding:0 6px;border-radius:8px;font-size:13px;font-weight:700;color:var(--acc);background:var(--acc-bg);border:1px solid var(--acc-bd)}
+details.fold.appendix>summary .no{width:auto;font-size:11.5px;color:var(--muted);background:var(--surface2);border-color:var(--grid)}
+details.fold>summary>span:nth-child(2){grid-column:2;grid-row:1;font-size:16px;font-weight:650;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.ttl{font-weight:650}
+.role{font-size:11.5px;font-weight:500;color:var(--muted);border:1px solid var(--grid);border-radius:999px;padding:0 8px;letter-spacing:.02em}
+.fold-meta{grid-column:2;grid-row:2;font-size:13px;font-weight:400;color:var(--muted);line-height:1.55}
+details.fold .body{padding:16px 22px 20px;color:var(--ink2)}
+details.fold .body>:first-child{margin-top:0}
+details.fold .body>:last-child{margin-bottom:0}
+.body p,.body>ul,.body>ol,.body blockquote{max-width:50em}
+
+/* 正文 */
+h3{font-size:15.5px;margin:24px 0 10px;color:var(--ink);padding-left:10px;border-left:3px solid var(--acc);line-height:1.4}
+h3 small{font-size:12px;font-weight:400;color:var(--muted);margin-left:6px}
+h4{font-size:14.5px;margin:14px 0 6px;color:var(--ink)}
+p{margin:8px 0 10px}
+ul,ol{margin:6px 0 12px;padding-left:22px}
+li{margin:6px 0}
+li>p{margin:3px 0}
+li::marker{color:var(--faint)}
+strong{color:var(--ink);font-weight:650}
+.n{color:var(--ink);font-weight:400}
+.src{display:inline-block;font-size:11px;line-height:1.5;color:var(--muted);background:var(--surface2);border-radius:4px;
+  padding:0 5px;margin:0 2px;vertical-align:1px;white-space:nowrap}
+blockquote{margin:14px 0;padding:10px 16px;border-left:3px solid var(--warn);background:var(--warn-bg);border-radius:0 8px 8px 0;color:var(--ink2);font-size:14px}
+blockquote p{margin:4px 0}
+hr{border:none;border-top:1px solid var(--grid);margin:18px 0}
+code{background:var(--code-bg);border:1px solid var(--border);padding:0 5px;border-radius:4px;font-size:.86em;
+  font-family:ui-monospace,"Cascadia Mono",Consolas,monospace}
+td code{white-space:nowrap}
+pre{background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:13px;line-height:1.5}
+pre code{background:none;border:none;padding:0}
+a{color:var(--acc);text-decoration:none}
+a:hover{text-decoration:underline}
+.task-item{list-style:none;margin-left:-20px}
+.task-box{margin-right:8px;accent-color:var(--acc);vertical-align:-1px}
+
+.tag{display:inline-block;font-size:12px;font-weight:650;line-height:1.5;padding:0 7px;border-radius:5px;white-space:nowrap;border:1px solid}
+.tag.ok{color:var(--acc);background:var(--acc-bg);border-color:var(--acc-bd)}
+.tag.warn{color:var(--warn);background:var(--warn-bg);border-color:var(--warn-bd)}
+.tag.crit{color:var(--crit);background:var(--crit-bg);border-color:var(--crit-bd)}
+.sc{display:inline-flex;align-items:center;gap:6px;font-weight:650;color:var(--ink)}
+.sc::before{content:"";width:10px;height:10px;border-radius:3px;flex:none}
+.sc-bear::before{background:var(--faint)}
+.sc-base::before{background:var(--acc-mid)}
+.sc-bull::before{background:var(--acc)}
+
+/* 表格 */
+.table-wrap{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0 16px;border:1px solid var(--grid);border-radius:10px;background:var(--surface)}
+table{width:100%;border-collapse:collapse;font-size:13.5px;line-height:1.6;color:var(--ink2)}
+thead th{background:var(--surface2);color:var(--muted);font-weight:600;font-size:12px;letter-spacing:.03em;
+  padding:9px 12px;border-bottom:1px solid var(--grid);text-align:left;white-space:nowrap}
+td{padding:9px 12px;border-bottom:1px solid var(--grid);vertical-align:top;word-break:break-word}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:var(--surface2)}
+td[style*="text-align: right"],th[style*="text-align: right"],td[align="right"],th[align="right"]{white-space:nowrap}
+table.fin td.hl-col,table.fin th.hl-col{background:var(--acc-bg);color:var(--ink);font-weight:600}
+table.fin td:first-child{color:var(--ink)}
+table.ftable td:first-child{font-weight:700;color:var(--ink);text-align:center}
+table.ftable td:last-child,table.ftable th:last-child{text-align:left!important}
+table.dims td:first-child{white-space:nowrap;color:var(--ink)}
+tr.self td{background:var(--acc-bg);color:var(--ink)}
+tr.self td:first-child{font-weight:700}
+tr.med td{color:var(--muted);font-size:12.8px}
+tr.med:first-of-type td{border-top:1px solid var(--grid)}
+.bar{position:relative;height:8px;border-radius:4px;background:var(--surface2);min-width:90px;margin-top:6px}
+.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--acc-mid)}
+tr.self .bar i{background:var(--acc)}
+.pct{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.pct b{font-size:14px;color:var(--ink)}
+.pct small{color:var(--muted);font-size:11.5px}
+.pbar{position:relative;height:6px;border-radius:3px;background:var(--surface2);margin-top:5px}
+.pbar i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--acc-mid)}
+.pbar::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--faint)}
+.cap{font-size:12px;color:var(--muted);margin:-8px 0 14px}
+
+/* 图表与指标网格 */
+.chart{border:1px solid var(--grid);border-radius:10px;padding:12px 14px 6px;margin:6px 0 16px;background:var(--surface)}
+.chart-t{font-size:13px;font-weight:650;color:var(--ink);margin-bottom:2px}
+.chart-s{font-size:12px;color:var(--muted)}
+.chart svg{width:100%;max-width:640px;height:auto;display:block;margin-top:6px}
+.chart .ax{fill:var(--muted);font-size:12px}
+.chart .gl{stroke:var(--grid);stroke-width:1}
+.chart .b-ye{fill:var(--acc)}
+.chart .b-q3{fill:var(--acc-soft);stroke:var(--acc-mid);stroke-width:1}
+.chart .lv{fill:var(--ink);font-size:13px;font-weight:600}
+.chart .lv-ye{fill:#fff}
+@media(prefers-color-scheme:dark){.chart .lv-ye{fill:#0f0f0e}}
+.chart .rl{stroke:var(--crit);stroke-width:1.5;stroke-dasharray:5 4}
+.chart .rl2{stroke:var(--crit);stroke-width:1.5}
+.chart .rt{fill:var(--crit);font-size:11.5px;font-weight:600}
+
+.stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--grid);border:1px solid var(--grid);
+  border-radius:10px;overflow:hidden;margin:10px 0 6px}
+.stat{background:var(--surface);padding:9px 12px}
+.stat .k{display:block;font-size:11.5px;color:var(--muted)}
+.stat .v{font-size:16px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+.stat .d{font-size:11.5px;color:var(--muted);margin-left:4px}
+li.snap{list-style:none;margin-left:-22px}
+
+footer{margin-top:36px;padding-top:16px;border-top:1px solid var(--grid);font-size:12px;color:var(--muted);line-height:1.7}
+
+@media(max-width:860px){
+  .two{grid-template-columns:1fr}
+  .odds,.kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .hero-side{text-align:left} .px{justify-content:flex-start}
+}
+@media(max-width:640px){
+  .wrap{padding:18px 12px 48px}
+  .hero h1{font-size:27px}
+  .summary-sec{padding:18px 14px}
+  .ruler-box{padding:12px 10px 8px}
+  .mk,.zl{font-size:11px} .mk b{font-size:12.5px} .zl b{font-size:11.5px}
+  .kpi-grid{grid-template-columns:1fr}
+  details.fold>summary{padding:12px 12px}
+  details.fold .body{padding:12px 14px}
+  table{font-size:12.5px}
+  thead th,td{padding:7px 9px}
+}
+@media print{
+  .btn{display:none}
+  body{background:#fff}
+  details.fold,.summary-sec{box-shadow:none;break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero"><div class="hero-main"><div class="kicker">公司深度研究 · 沪市 · 公用事业</div><h1>长江电力<span class="code">600900.SH</span></h1><div class="meta">所属行业：公用事业—水力发电 ｜ 数据来源：东方财富公开财报数据 &amp; 腾讯行情（纯免费源）</div></div><div class="hero-side"><div class="px"><span class="px-v">30.79</span><span class="px-u">元</span></div><div class="px-sub">基准收盘价</div></div></header>
+  <section class="summary-sec"><div class="sec-head"><span class="sec-no">一</span><h2>一分钟结论</h2><span class="hint">默认展开 · 约 1 分钟读完</span></div><div class="verdict good"><p><strong>裁决：观察等待（未入便宜带，不买）</strong> —— 长江电力拥有世界级水电梯级资产，现金流与高分红确定性极强，但当前估值对应股息率低于 4.0% 左侧买入门槛，需耐心等待回调至目标便宜带后再评估建仓。</p></div><div class="block"><div class="block-title">公司简介（大白话）</div><div class="intro"><p>长江电力是全球最大的水力发电上市公司，核心资产为长江干流乌东德、白鹤滩、溪洛渡、向家坝、三峡、葛洲坝六座大型梯级水电站。上游来水一次流经六级电站可重复发电，折旧逐步到期后释放出极高比例的自由现金流，商业模式近似“永续高股息水电收租资产”。</p></div></div><ul>
+<li><strong>好在哪（核心优势）</strong>：① 六库联调显著平滑来水波动，2024–2025 年销售毛利率稳定在 59%–62% 高位；② 2025 年全年归母净利润 345.03 亿元（+6.17%），加权 ROE 15.90%；③ 长期坚持高比例现金分红，具备类债券防御属性。</li>
+<li><strong>怕什么（核心风险）</strong>：① 极端偏枯年份导致发电量同比阶段性回落（2026 年前三季度营收同比 −4.08%、归母净利润 −6.56%）；② 若市场情绪推升股价导致股息率跌破 3.2%，长期配置赔率显著收窄；③ 跨界或高溢价资本开支可能摊薄自由现金流。</li>
+</ul><div class="card action"><div class="card-hd">账户动作 &amp; 最致命证伪红线</div><ul>
+<li><strong>账户动作</strong>：暂不建仓，保留在候选池 <code>B-1</code> 观察；仅当股价回调至 <strong>≤24.00 元</strong>（对应预期股息率 ≥4.0%）且无电价/分红政策证伪时启动立项评估。</li>
+<li><strong>最致命证伪红线</strong>：公司年度分红承诺出现实质性下调（分红率 &lt;60%），或上网电价机制发生重大不利政策下调。</li>
+</ul></div></section><div class="divider-bar"><span class="t">详细研究论证与附录</span><span>默认收起，点击展开</span><span class="line"></span><button class="btn" type="button" onclick="toggleAll(true)">全部展开</button><button class="btn" type="button" onclick="toggleAll(false)">全部收起</button></div><details class="fold"><summary><span class="no">二</span><span><span class="ttl">财务健康体检（2024 年报–2026 三季报）</span></span><span class="fold-meta">核心结论：盈利能力与毛利率维持历史高位，2026 年前三季度受来水节奏影响小幅回落，整体财务质量稳健。</span></summary><div class="body"><blockquote>
+<p>核心结论：盈利能力与毛利率维持历史高位，2026 年前三季度受来水节奏影响小幅回落，整体财务质量稳健。</p>
+</blockquote>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align: left;">报告期</th>
+<th style="text-align: left;">营业总收入（亿元）</th>
+<th style="text-align: right;">营收同比</th>
+<th style="text-align: right;">归母净利润（亿元）</th>
+<th style="text-align: right;">归母同比</th>
+<th style="text-align: right;">扣非归母（亿元）</th>
+<th style="text-align: right;">加权 ROE</th>
+<th style="text-align: right;">销售毛利率</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">2024 年报</td>
+<td style="text-align: left;">844.92</td>
+<td style="text-align: right;">+8.12%</td>
+<td style="text-align: right;">324.96</td>
+<td style="text-align: right;">+19.28%</td>
+<td style="text-align: right;">325.08</td>
+<td style="text-align: right;">15.71%</td>
+<td style="text-align: right;">59.13%</td>
+</tr>
+<tr>
+<td style="text-align: left;">2025 年报</td>
+<td style="text-align: left;">862.42</td>
+<td style="text-align: right;">+2.07%</td>
+<td style="text-align: right;">345.03</td>
+<td style="text-align: right;">+6.17%</td>
+<td style="text-align: right;">334.46</td>
+<td style="text-align: right;">15.90%</td>
+<td style="text-align: right;">61.67%</td>
+</tr>
+<tr>
+<td style="text-align: left;">2026 三季报</td>
+<td style="text-align: left;">630.56</td>
+<td style="text-align: right;">−4.08%</td>
+<td style="text-align: right;">263.44</td>
+<td style="text-align: right;">−6.56%</td>
+<td style="text-align: right;">263.63</td>
+<td style="text-align: right;">11.66%</td>
+<td style="text-align: right;">61.25%</td>
+</tr>
+</tbody>
+</table></div>
+<p><span class="src">来源：东方财富 F10 主要财务指标 <code>RPT_F10_FINANCE_MAINFINADATA</code></span></p></div></details><details class="fold"><summary><span class="no">三</span><span><span class="ttl">估值锚与三情景价格带</span></span><span class="fold-meta">核心结论：当前股价 30.79 元处于合理偏高区间，尚未进入 ≤24.00 元的左侧高赔率便宜带。</span></summary><div class="body"><blockquote>
+<p>核心结论：当前股价 30.79 元处于合理偏高区间，尚未进入 ≤24.00 元的左侧高赔率便宜带。</p>
+</blockquote>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align: left;">情景假设</th>
+<th style="text-align: left;">对应价格带</th>
+<th style="text-align: left;">估值逻辑与假设说明</th>
+<th style="text-align: left;">操作含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>悲观情景</strong></td>
+<td style="text-align: left;">21.50 – 23.00 元</td>
+<td style="text-align: left;">连续偏枯来水压制盈利，市场按 4.5% 以上股息率重定价</td>
+<td style="text-align: left;">深度击球区，分档承接</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>中性基准（合理锚）</strong></td>
+<td style="text-align: left;">24.00 – 27.50 元</td>
+<td style="text-align: left;">常态来水下盈利稳健，按 3.5%–4.0% 股息率中枢定价</td>
+<td style="text-align: left;">24.00 元为候补首档参考</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>乐观情景</strong></td>
+<td style="text-align: left;">31.00 – 33.50 元</td>
+<td style="text-align: left;">低利率环境下资金给予极低贴现率溢价，股息率压至 3.0% 附近</td>
+<td style="text-align: left;">赔率不足，不追高</td>
+</tr>
+</tbody>
+</table></div></div></details><details class="fold"><summary><span class="no">四</span><span><span class="ttl">证伪触发清单</span></span><span class="fold-meta">核心结论：当前未触发任何一票否决或重大基本面证伪条款，唯一约束仅为价格未入便宜带。</span></summary><div class="body"><blockquote>
+<p>核心结论：当前未触发任何一票否决或重大基本面证伪条款，唯一约束仅为价格未入便宜带。</p>
+</blockquote>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align: left;">编号</th>
+<th style="text-align: left;">证伪维度</th>
+<th style="text-align: left;">触发条件（可观察）</th>
+<th style="text-align: left;">当前状态</th>
+<th style="text-align: left;">动作</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><span class="n">F-1</span></td>
+<td style="text-align: left;">政策与电价</td>
+<td style="text-align: left;">主力水电站上网电价出现系统性行政下调</td>
+<td style="text-align: left;">未触发</td>
+<td style="text-align: left;">减仓或撤案</td>
+</tr>
+<tr>
+<td style="text-align: left;"><span class="n">F-2</span></td>
+<td style="text-align: left;">分红政策</td>
+<td style="text-align: left;">年度现金分红比例下调至 &lt;60% 或连续两年削减每股派息</td>
+<td style="text-align: left;">未触发</td>
+<td style="text-align: left;">取消收息仓定位</td>
+</tr>
+<tr>
+<td style="text-align: left;"><span class="n">F-3</span></td>
+<td style="text-align: left;">资产质量</td>
+<td style="text-align: left;">审计出具非标准意见或出现重大非主业高溢价并购</td>
+<td style="text-align: left;">未触发</td>
+<td style="text-align: left;">无条件退出</td>
+</tr>
+</tbody>
+</table></div></div></details><details class="fold appendix"><summary><span class="no">附录</span><span><span class="ttl">数据取数与核对留痕</span></span><span class="fold-meta">留痕：核心结论：本报告全部数据均来自开源免费数据源接口实测拉取，零私人持仓及敏感字段。 实时行情：腾讯财经 qt.gtimg.cn（2026-12-15 盘中参考价 30.79 元，昨收 30.60 元）。</span></summary><div class="body"><blockquote>
+<p>核心结论：本报告全部数据均来自开源免费数据源接口实测拉取，零私人持仓及敏感字段。</p>
+</blockquote>
+<ul>
+<li><strong>实时行情</strong>：腾讯财经 <code>qt.gtimg.cn</code>（2026-12-15 盘中参考价 30.79 元，昨收 30.60 元）。</li>
+<li><strong>财务报表</strong>：东方财富 <code>RPT_F10_FINANCE_MAINFINADATA</code>（<code>fetch.py fin 600900</code>，拉取于 2026-12-15）。</li>
+</ul></div></details>
+  <footer>
+    <div>免责声明：本演示报告基于公开财务数据与免费行情自动生成，仅用于展示开源投研报告渲染格式与方法论框架，不构成任何投资建议。</div>
+    <div style="margin-top:4px;opacity:.8">底稿来源：<code>demo_600900_report.md</code> · 由 <code>工具/render_report.py</code> 自动生成</div>
+  </footer>
+</div>
+<script>
+function toggleAll(open){
+  document.querySelectorAll('details.fold').forEach(d => d.open = open);
+}
+window.addEventListener('beforeprint', () => toggleAll(true));
+</script>
+</body>
+</html>

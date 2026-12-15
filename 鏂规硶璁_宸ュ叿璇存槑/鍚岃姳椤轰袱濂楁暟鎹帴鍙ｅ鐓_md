@@ -1,0 +1,94 @@
+# 同花顺两套数据接口对照（iFinD MCP vs 金融数据API）
+
+> 建立：2026-11-20。起因：用户问「`Hithink-Tech-Org/Financial-API` 这个 Skill 跟已装的 `ifind-finance-data` 是不是同一个」。
+> 结论先说：**不是同一个，是同花顺内部两条并行产品线**，各有自己的接口、密钥和 Skill。本文记录两者边界、11-20 实测结果，以及在项目里的分工。
+
+## 一、两条产品线
+
+| | **iFinD MCP** | **同花顺金融数据API（fuyao）** |
+|---|---|---|
+| Skill 名 | `ifind-finance-data`（已装在 `~/.dsh/skills/`） | `hithink-finance`（仓库 `HiThink-Tech/Financial-API`，只是"API 文档/路由"，不含取数脚本） |
+| 站点 | `mcp.51ifind.com` | `fuyao.aicubes.cn` |
+| 形态 | JSON-RPC 多服务，**自然语言 query 取数**，回 markdown 表格 | **结构化 REST 的薄包装**，另有 CLI、Python SDK、MCP 8 个服务 |
+| 工具数 | 10 个服务、约 60 个工具 | 111 个工具 |
+| 鉴权 | JWT token（`config/mcp_config.json`） | `X-api-key`（`%APPDATA%\hithink-finance\credentials.env`） |
+| 计量 | **试用总额度 2,000 次**（`tools/call` 扣 1） | 文档明示**不限累计次数**，只控频率（429 / `code=4001`） |
+| 强项 | **宏观行业 EDB**（磷酸一铵/SCFI/水泥/批价…）、工商企业（快查）、法律（法智）、港美股行情 | **复权因子事件流**、全市场 Parquet dump、三大报表批量、板块成分与个股反查、涨停/龙虎榜/集合竞价、ETF 行情、期货基差仓单 |
+| 弱项 | 一次一指标、返回表格靠解析、无批量、分红除息接口返空 | **无 EDB 宏观行业**、无企业/法律、无港美股行情、公告只有"详情与解读" |
+
+一句话：**iFinD 是"会读自然语言的投研数据员"，fuyao 是"规规矩矩的结构化数仓 + 批量下载"。**
+
+## 二、11-20 实测记录
+
+**密钥**：`%APPDATA%\hithink-finance\credentials.env`（官方约定路径，**不进项目、不进 Git**）。`fuyao.py` 按 环境变量 `HITHINK_FINANCE_API_KEY` → 该文件 的顺序读取。
+
+### 2.1 复权因子事件流（本项目最关心的接口）
+
+`GET /api/a-share/corporate-actions/adjustment-factors?thscode=CODE`，返回 `ex_date_ms` + `dividend_per_share` + `per_share_bonus`。
+
+**与公开 A 股除息事件流逐条核对一致**：可用于除权除息日与每股派息的自动提取与触发位等额平移。
+
+→ 触发位平移从此**不必再靠反算法**，直接读接口。
+
+⚠️ **时间戳坑（必记）**：`ex_date_ms` 是 **UTC 毫秒**，`+8 小时`才是北京时间当日零点。按 UTC 直接格式化会得到**前一天**（09-30 显示成 09-29）——除权日错一天，触发位平移就错一天。`fuyao.py` 统一走 `to_cst()`。
+
+### 2.2 全市场 Parquet dump
+
+| dump | 端点后缀 | 体积 | 实测行数 | 用途 |
+|---|---|---|---|---|
+| 复权因子全量 | `adjustment-factors` | **0.3 MB** | 57,859 | 全市场分红/送股/配股事件，可本地查任意标的 |
+| 最近 10 交易日日K | `daily-k-10d` | **1.0 MB** | 55,723 | 每日增量同步 |
+| 10 年全市场日K | `daily-k` | **174.4 MB** | — | 250 日高低/均线/回撤一次本地算完 |
+
+下载流程：`GET /api/dump/market-dumps/<kind>/download-url` → 返回 **S3 预签名链接，5 分钟有效**（HEAD 会 403，只能用 GET/Range）。X-api-key 直接可用，不需要登录 Cookie。
+交叉校验：600900 在 10 日 dump 的最后一行 2026-11-20 收 31.62、高 31.85、低 30.77，与 A 股快照（31.62 / 31.85 / 30.77）完全一致。
+
+### 2.3 行情快照
+
+- **A 股**：`GET /api/a-share/prices/snapshot?thscodes=...` → `last_price / price_change / price_change_ratio_pct / prev_price / open / high / low`。
+  支持批量查询 A 股最新快照价、涨跌幅与昨收。
+- **ETF 单列**：`GET /api/fund/market/snapshot?thscode=...`（A 股接口**不返回 ETF**）。支持场内 ETF/LOF 最新交易价与涨跌幅查询（如 `510300`、`510880`）。
+- ⚠️ **`data.timestamp` 是快照时间，不是逐只最后成交时间**；该接口没有逐只成交时间字段。所以**"能不能称收盘价"仍以腾讯时间戳 ≥15:00 为准**，本接口只作第三校验源。
+- ⚠️ ETF 快照给的是**场内交易价**，与 iFinD 的**单位净值**是两个口径（场内交易价 vs 基金单位净值），不得混用。
+
+### 2.4 缺口（文档已核，未实测的部分标注清楚）
+
+- **没有** EDB 宏观行业指标 → 高频跟踪台仍可走 `ifind.py`
+- **没有** 工商企业（快查）、法律（法智）→ 研究公司司法/工商风险仍走 iFinD
+- **没有** 港美股行情（仅港股新股 IPO）→ 港美股底层行情仍走 iFinD `global_stock`
+- **公告**只有「详情与解读」，公告正文 / PDF / 附件 / 研报原文明确写在客户端内 → 财报原文仍只认巨潮
+- 分钟 K / tick / Level-2 在客户端，端外只有日 K
+
+## 三、项目里的分工（建议）
+
+| 数据 | 默认源 | 说明 |
+|---|---|---|
+| 收盘价、指数 | 腾讯（一号源）+ 新浪校验 | fuyao 快照作第三校验源，只报差异 |
+| 历史 K 线、250 日高低 | 腾讯逐只 | 大批量场景改用 fuyao 10 年 dump（174 MB，按需） |
+| **分红除权（L7）** | **fuyao 复权因子** | 与公开除息事件核对一致；`fetch.py div` / akshare 降为交叉校验 |
+| 行业高频（L8） | iFinD `ifind.py edb` | 不变 |
+| 财务速查（L5） | 东财 F10 | 可改 fuyao 三表批量（单次 10 只），待评估 |
+| 板块 / 成分 / 个股反查板块 | 无 → **fuyao 新增** | 用于同因子多标的的集中度监控 |
+| 财报原文（L6） | 巨潮 | 不变 |
+| 公告线索 | iFinD `search_notice` | 增补：fuyao `get_news_notice_detail`（详情+解读） |
+
+## 四、命令速查
+
+```bash
+python 工具/取数/fuyao.py search "长江电力"          # 名称 → thscode
+python 工具/取数/fuyao.py div 600900                # 复权因子事件流（触发位平移依据）
+python 工具/取数/fuyao.py quote 600900,601088       # A股行情快照（第三校验源）
+python 工具/取数/fuyao.py etf 510300,510880         # ETF/LOF 场内行情
+python 工具/取数/fuyao.py dump adj                  # 只报体积
+python 工具/取数/fuyao.py dump adj --keep --code 600900     # 下载并查单只
+python 工具/取数/fuyao.py dump k10d --keep          # 最近 10 交易日
+python 工具/取数/fuyao.py dump k --keep             # 10 年全市场（174 MB）
+```
+
+落盘：JSON/CSV 进 `数据快照/YYYYMMDD/`；Parquet 进 `数据快照/dump/`（体积大，按需下载，不每日跑）。
+
+## 五、待拍板
+
+1. **L7 默认源是否正式切到 fuyao 复权因子**（本文已按"切换"写入 `数据取数规范.md`，依据是除息事件核对；如需保留 akshare 为第一源，改回即可）。
+2. **174 MB 的 10 年 dump 要不要常规化**：按周/按月下一次，还是只在做全池回撤计算时临时下。
+3. **财务速查是否从东财 F10 迁到 fuyao 三表**：fuyao 是结构化字段（不用解析页面），但巨潮仍是决策级数字的唯一权威。

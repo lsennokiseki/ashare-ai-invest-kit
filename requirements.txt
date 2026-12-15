@@ -1,0 +1,11 @@
+# 核心必需依赖（纯免费 Excel + 每日复盘 + 门禁校验）
+openpyxl>=3.1.0
+requests>=2.31.0
+
+# 公司研究报告 HTML 渲染（工具/render_report.py）
+markdown>=3.5.0
+
+# 可选进阶数据源依赖（仅在启用对应数据查询或本地数据集时安装）
+# akshare>=1.14.0
+# pypdf>=4.0.0
+# pyarrow>=15.0.0

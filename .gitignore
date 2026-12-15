@@ -1,0 +1,24 @@
+# 个人工作区配置与密钥（严禁提交到公开仓库）
+workspace_config.json
+mcp_config.json
+.agents/mcp_config.json
+.dsh/skills/ifind-finance-data/config/mcp_config.json
+.env
+*.local.json
+
+# 运行期生成的个人数据快照与复盘产物
+数据快照/
+复盘与计划/账本快照/
+复盘与计划/今日复盘/*.html
+复盘与计划/今日复盘/_最新交接速览.md
+
+# Python 与系统临时文件
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.DS_Store
+Thumbs.db
+*.log
+*.tmp

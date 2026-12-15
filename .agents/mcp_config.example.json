@@ -1,0 +1,19 @@
+{
+  "mcpServers": {
+    "tzzb": {
+      "command": "node",
+      "args": [
+        "<YOUR_HOME>/.dsh/tzzb/tzzb-bridge.mjs"
+      ],
+      "cwd": "<YOUR_HOME>/.dsh/tzzb",
+      "timeoutSeconds": 135,
+      "tools": {
+        "promptAccountSelection": { "eager": true },
+        "queryStockPosition": { "eager": true },
+        "queryDayProfitSummary": { "eager": true },
+        "queryPnlSummary": { "eager": true },
+        "queryMoneyHistory": { "eager": true }
+      }
+    }
+  }
+}
