@@ -10,9 +10,9 @@
 
 DeepSeek Harness 有一套 **skill 机制**：把可复用的指令集放到 `.dsh/skills/<名称>/SKILL.md`，模型就能在会话中**按需自动加载**这些指令，而不必每次把完整工作流粘贴进对话。
 
-本项目原本由 **Claude Code**（`.claude/agents/`）和 **Codex**（`.codex/agents/`）生成了一套"投资研究 Agent"体系（12 个深度分析角色）+ 一个"每日复盘"Skill，外加一个**"一句话入口"**（`帮我研究一下XXX`，调度这 12 个角色）。由于 DSH 只扫描 `.dsh/skills`、`.agents/skills` 等目录，且 skill 名称必须是英文 kebab-case，这些资产 DSH 原本识别不到——本次已全部固化为 DSH 原生 skills，共 **14 个**（12 个角色 + 每日复盘 + `research-company` 一句话入口）。
+本项目原本由多客户端演进而来，现已统一以 **`.dsh/skills/` 为唯一详细真源**（共包含 12 个研究/跟踪角色、4 个编排/工具入口 `research-company`/`daily-review`/`portfolio-sweep`/`stock-screener`，以及 `ifind-finance-data` 数据技能）。
 
-**原 `.claude/`、`.codex/`、`.agents/` 文件一律未动**，Claude Code / Codex 仍可照常用；DSH 用的是这份独立副本。
+**`.agents/agents/` 与 `.codex/agents/` 均已收口为精简路由壳**，只负责将对应客户端引导至 `.dsh/skills/<角色>/SKILL.md` 读取真源，防止多端副本漂移。
 
 ---
 
@@ -137,7 +137,7 @@ whenToUse: <适用场景>        # 可选
 - **改了这些 skill 的内容**：修改对应 `SKILL.md` 正文即可，DSH 会实时监听变化（watch 机制），下次会话立即生效，无需重启。
 - **想加新 skill**：在 `.dsh/skills/` 新建 `<英文名>/SKILL.md`（frontmatter 含 kebab-case name + description）。
 - **名称规则硬约束**：skill 名必须用小写字母/数字/连字符（如 `fact-finder`），不能用中文或空格，否则 DSH 直接忽略该 skill。
-- **源文件备份**：`.claude/agents/*.md`、`.codex/agents/*.toml` 是原始版本，如需回看历史或同步更新可对照。
+- **单一真源维护**：`.agents/agents/*.md` 与 `.codex/agents/*.toml` 均只保留指向 `.dsh/skills/<角色>/SKILL.md` 的薄路由壳；任何角色提示词升级只需修改 `.dsh/skills/` 下的真源。
 
 ---
 

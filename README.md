@@ -102,15 +102,16 @@ python 工具/review_lint.py 复盘与计划/今日复盘/今日复盘_20261215.
 
 ---
 
-## 五、多 AI 客户端适配
+## 五、多 AI 客户端适配（单一真源 · 按需自适配）
 
-本仓库同时提供三套目录配置，支持按所用客户端开箱接入：
+为避免多客户端配置各自演化导致过时，本仓库确立**唯一详细真源为 `AGENTS.md` + `.agents/rules/` + `.dsh/skills/`**：
 
-| 客户端 / 协议 | 配置目录 | 说明 |
+| 目录 / 角色 | 定位 | 说明 |
 |:---|:---|:---|
-| **Antigravity / 通用 Agents** | `AGENTS.md` + `.agents/` | 含常驻/按需规则（`.agents/rules/`）、12 Agent 定义（`.agents/agents/`）及 MCP 示例（`.agents/mcp_config.example.json`） |
-| **DSH Skills** | `.dsh/skills/` | 含 `daily-review`、`research-company`、`portfolio-sweep`、`stock-screener` 与 12 个独立研究/跟踪技能 |
-| **Codex CLI** | `.codex/agents/` | 12 个角色对应的 `.toml` 子代理配置 |
+| **`AGENTS.md` + `.agents/rules/`** | 规则真源 | 全局工作约束、复盘规范、想买防追高纪律与索引 |
+| **`.dsh/skills/`** | 技能与 12-Agent 唯一真源 | 包含 `daily-review`、`research-company`、`portfolio-sweep`、`stock-screener`、`ifind-finance-data` 及全部 12 个角色详细指令 |
+| **`.agents/agents/` 与 `.codex/agents/`** | 精简路由壳 | 已统一收口为指向 `.dsh/skills/<角色>/SKILL.md` 的薄路由壳，不再维护重复正文 |
+| **其他客户端（Claude Code / Cursor / Windsurf / Cline 等）** | AI 自动适配 | 市面工具众多，无需作者逐一手工维护；只需把《[启动说明书.md](启动说明书.md)》顶部的“客户端自动适配提示词”发给你的 AI，即可自动生成精简入口指针 |
 
 ---
 

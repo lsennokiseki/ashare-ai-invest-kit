@@ -15,8 +15,8 @@ whenToUse: 用户要求"复盘"、每日收盘后需要生成今日复盘报告�
 
 ## 5 步标准执行流
 
-### Step 1：派发 `flash` 子代理采数与预处理
-主会话禁止直接堆叠大体积原始取数，统一派发 `invoke_subagent(TypeName="self", Model="flash", Role="账本数据采集员")` 完成：
+### Step 1：采数与预处理（支持轻量子代理时派发如 `flash` 模型执行，否则由主会话依次运行）
+为避免主会话被大体积原始取数撑爆上下文，支持子代理的客户端可派发轻量子代理（如 `flash` 档位角色）执行以下命令并回执精简摘要；不支持子代理的客户端由主会话依次执行：
 1. **Excel 模式**：跳过 MCP，直接执行 `python 工具/取数/snap_book.py --date <YYYYMMDD> --from-excel` 生成 `复盘与计划/账本快照/账本快照_<YYYYMMDD>.json`；
 2. **MCP 模式**：按 `workspace_config.json` 的 `accounts` 列表调用 `promptAccountSelection` 与逐账本 `queryStockPosition`、`queryDayProfitSummary`、`queryMoneyHistory`、`queryPnlSummary`、`queryDayCalendarSummary`、`queryMonthCalendarSummary`，落盘 `数据快照/<日>/books_raw.json` 与 `pnl_calendar_raw.json`，再运行 `python 工具/取数/snap_book.py --date <YYYYMMDD>`；
 3. 启用 `integrations.ifind_enabled` 时可于周五加跑 `python 工具/取数/ifind.py --all`；
